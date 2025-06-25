@@ -14,7 +14,7 @@ import androidx.core.app.ActivityCompat
 
 /**
  * Settings screen for our Caller‑ID & Spam blocker.
- * ‑ Requests the CALL_SCREENING role on Android 10 (API 29)+
+ * ‑ Requests the CALL_SCREENING role on Android 10 (API 29)+
  * ‑ Requests READ_CONTACTS so our CallScreeningService can look up numbers
  */
 class MainActivity : AppCompatActivity() {

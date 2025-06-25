@@ -2,12 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.autodecline">
 
-    <!-- Optional: declare telephony feature so Play Store can still show app to Wi‑Fi–only tablets -->
+    <!-- Optional: include telephony feature but don't require it so Wi‑Fi only tablets can still install -->
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
 
-    <!-- Runtime permissions your dialer will request -->
+    <!-- Permissions this caller‑ID app requests at runtime -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -23,17 +23,17 @@
         android:theme="@style/Theme.AutoDecline"
         android:usesCleartextTraffic="true">
 
-        <!-- Main dialer UI -->
+        <!-- Default launcher activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.DIAL" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Incoming‑call screening -->
+        <!-- Incoming‑call screening (works once user grants the Call‑Screening role) -->
         <service
             android:name=".MyCallScreeningService"
             android:permission="android.permission.BIND_SCREENING_SERVICE"
@@ -43,7 +43,7 @@
             </intent-filter>
         </service>
 
-        <!-- Outgoing‑call redirection / blocking -->
+        <!-- Optional: outgoing‑call redirection -->
         <service
             android:name=".MyCallRedirectionService"
             android:permission="android.permission.BIND_CALL_REDIRECTION_SERVICE"
