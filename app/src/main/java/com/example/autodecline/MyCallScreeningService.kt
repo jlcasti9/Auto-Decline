@@ -7,6 +7,7 @@ import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import androidx.annotation.RequiresApi
+import androidx.preference.PreferenceManager
 
 /**
  * Blocks every incoming call that is **not** in the user's contacts.
@@ -16,32 +17,38 @@ import androidx.annotation.RequiresApi
 class MyCallScreeningService : CallScreeningService() {
 
     override fun onScreenCall(callDetails: Call.Details) {
-        val number = callDetails.handle?.schemeSpecificPart ?: return
+        val incoming = callDetails.handle.schemeSpecificPart
 
-        val response = if (isInContacts(contentResolver, number)) {
-            // Let the phone ring normally
-            CallResponse.Builder().build()
-        } else {
-            // Block everything else
-            CallResponse.Builder()
-                .setRejectCall(true)
-                .setDisallowCall(true)
-                .setSkipCallLog(true)
-                .setSkipNotification(true)
-                .build()
+        // 1️⃣ Let contacts ring through
+        if (isInContacts(incoming)) {
+            respondToCall(callDetails, CallResponse.Builder().build())
+            return
         }
+
+        // 2️⃣ Block everything else, honoring the two toggles
+        val prefs = PreferenceManager.getDefaultSharedPreferences(applicationContext)
+        val response = CallResponse.Builder()
+            .setDisallowCall(true)
+            .setRejectCall(true)
+            .setSkipCallLog(prefs.getBoolean("pref_hide_log", false))
+            .setSkipNotification(prefs.getBoolean("pref_hide_notif", false))
+            .build()
 
         respondToCall(callDetails, response)
     }
 
-    private fun isInContacts(cr: ContentResolver, phoneNumber: String): Boolean {
+    /** true if the number belongs to any saved contact */
+    private fun isInContacts(phoneNumber: String?): Boolean {
+        if (phoneNumber.isNullOrBlank()) return false
+
         val uri = Uri.withAppendedPath(
             ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
             Uri.encode(phoneNumber)
         )
-        cr.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)?.use {
-            return it.moveToFirst()
-        }
+
+        contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
+            ?.use { return it.moveToFirst() }
+
         return false
     }
 }

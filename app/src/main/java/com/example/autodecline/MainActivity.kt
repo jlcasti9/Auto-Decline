@@ -10,17 +10,19 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.preference.PreferenceManager
+import com.google.android.material.switchmaterial.SwitchMaterial
 
 /**
- * Settings screen for our Caller‑ID & Spam blocker.
- * – Requests the CALL_SCREENING role on Android10+.
- * – Requests READ_CONTACTS so the CallScreeningService can match numbers.
+ * Settings screen for our “Contacts-only” caller-ID blocker.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
     private lateinit var roleButton: Button
     private lateinit var permissionButton: Button
+    private lateinit var hideLogSwitch: SwitchMaterial
+    private lateinit var hideNotifSwitch: SwitchMaterial
 
     private val requestRoleLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateStatus() }
@@ -28,22 +30,40 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { updateStatus() }
 
+    private val prefs by lazy {
+        PreferenceManager.getDefaultSharedPreferences(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        statusText = findViewById(R.id.statusText)
-        roleButton = findViewById(R.id.roleButton)
-        permissionButton = findViewById(R.id.permissionButton)
+        statusText      = findViewById(R.id.statusText)
+        roleButton      = findViewById(R.id.roleButton)
+        permissionButton= findViewById(R.id.permissionButton)
+        hideLogSwitch   = findViewById(R.id.hideLogSwitch)
+        hideNotifSwitch = findViewById(R.id.hideNotifSwitch)
 
         roleButton.setOnClickListener { requestCallScreeningRoleIfPossible() }
         permissionButton.setOnClickListener {
             permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
 
+        // restore saved toggle states
+        hideLogSwitch.isChecked   = prefs.getBoolean("pref_hide_log", false)
+        hideNotifSwitch.isChecked = prefs.getBoolean("pref_hide_notif", false)
+
+        hideLogSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("pref_hide_log", checked).apply()
+        }
+        hideNotifSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("pref_hide_notif", checked).apply()
+        }
+
         updateStatus()
     }
 
+    /** Ask the user to grant the CALL_SCREENING role (Android 10+). */
     private fun requestCallScreeningRoleIfPossible() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val roleManager = getSystemService(RoleManager::class.java)
@@ -55,10 +75,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Refresh status text and enable/disable buttons. */
     private fun updateStatus() {
         val hasRole = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roleManager = getSystemService(RoleManager::class.java)
-            roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+            getSystemService(RoleManager::class.java)
+                .isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
         } else false
 
         val hasContactsPerm = ActivityCompat.checkSelfPermission(
@@ -66,14 +87,24 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
 
-        // Update UI text
+        //-- status text
         statusText.text = buildString {
-            appendLine("Caller‑ID role: ${if (hasRole) "ENABLED" else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) "UNAVAILABLE (<10)" else "DISABLED"}")
+            appendLine("Caller-ID role: ${
+                if (hasRole) "ENABLED"
+                else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) "UNAVAILABLE (<10)"
+                else "DISABLED"
+            }")
             appendLine("Contacts permission: ${if (hasContactsPerm) "GRANTED" else "DENIED"}")
         }
 
-        // Grey‑out buttons that are already satisfied
-        roleButton.isEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasRole
+        //-- enable/disable buttons
+        roleButton.isEnabled       = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasRole
         permissionButton.isEnabled = !hasContactsPerm
+
+        //-- NEW: enable switches only when *both* are satisfied
+        val togglesEnabled = hasRole && hasContactsPerm
+        hideLogSwitch.isEnabled   = togglesEnabled
+        hideNotifSwitch.isEnabled = togglesEnabled
     }
+
 }
