@@ -8,19 +8,19 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 
 /**
  * Settings screen for our Caller‑ID & Spam blocker.
- * ‑ Requests the CALL_SCREENING role on Android 10 (API 29)+
- * ‑ Requests READ_CONTACTS so our CallScreeningService can look up numbers
+ * – Requests the CALL_SCREENING role on Android10+.
+ * – Requests READ_CONTACTS so the CallScreeningService can match numbers.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
     private lateinit var roleButton: Button
+    private lateinit var permissionButton: Button
 
     private val requestRoleLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { updateStatus() }
@@ -34,9 +34,10 @@ class MainActivity : AppCompatActivity() {
 
         statusText = findViewById(R.id.statusText)
         roleButton = findViewById(R.id.roleButton)
+        permissionButton = findViewById(R.id.permissionButton)
 
         roleButton.setOnClickListener { requestCallScreeningRoleIfPossible() }
-        findViewById<Button>(R.id.permissionButton).setOnClickListener {
+        permissionButton.setOnClickListener {
             permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
 
@@ -44,7 +45,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestCallScreeningRoleIfPossible() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // feature not available
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val roleManager = getSystemService(RoleManager::class.java)
         if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) &&
             !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
@@ -58,20 +59,21 @@ class MainActivity : AppCompatActivity() {
         val hasRole = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = getSystemService(RoleManager::class.java)
             roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
-        } else {
-            false
-        }
+        } else false
 
-        val hasContacts = ActivityCompat.checkSelfPermission(
+        val hasContactsPerm = ActivityCompat.checkSelfPermission(
             this,
             Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
 
+        // Update UI text
         statusText.text = buildString {
             appendLine("Caller‑ID role: ${if (hasRole) "ENABLED" else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) "UNAVAILABLE (<10)" else "DISABLED"}")
-            appendLine("Contacts permission: ${if (hasContacts) "GRANTED" else "DENIED"}")
+            appendLine("Contacts permission: ${if (hasContactsPerm) "GRANTED" else "DENIED"}")
         }
 
+        // Grey‑out buttons that are already satisfied
         roleButton.isEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasRole
+        permissionButton.isEnabled = !hasContactsPerm
     }
 }
