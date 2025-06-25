@@ -1,90 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modern dial‑pad UI anchored dead‑center, inspired by Google Phone → width="wrap_content" + symmetrical constraints keep it centered -->
+<!-- Simple settings screen for Caller‑ID/Spam app -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
+    android:padding="24dp"
     tools:context=".MainActivity">
 
-    <!-- Number display -->
-    <EditText
-        android:id="@+id/phoneNumberInput"
+    <TextView
+        android:id="@+id/statusText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        android:focusable="false"
+        android:text="Status goes here"
+        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
         android:gravity="center"
-        android:hint="Enter number"
-        android:inputType="none"
-        android:minHeight="48dp"
-        android:textColor="@android:color/white"
-        android:textSize="32sp"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Dial‑pad grid → width/height wrap_content so its natural size is centered -->
-    <GridLayout
-        android:id="@+id/dialPad"
-        android:layout_width="wrap_content"
+    <Button
+        android:id="@+id/roleButton"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:columnCount="3"
-        android:rowCount="4"
-        android:alignmentMode="alignMargins"
-        android:rowOrderPreserved="false"
-        app:layout_constraintTop_toBottomOf="@id/phoneNumberInput"
-        app:layout_constraintBottom_toTopOf="@id/actionRow"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <!-- Row 1 -->
-        <Button android:id="@+id/key1" style="@style/DialKey" android:text="1" />
-        <Button android:id="@+id/key2" style="@style/DialKey" android:text="2" />
-        <Button android:id="@+id/key3" style="@style/DialKey" android:text="3" />
-        <!-- Row 2 -->
-        <Button android:id="@+id/key4" style="@style/DialKey" android:text="4" />
-        <Button android:id="@+id/key5" style="@style/DialKey" android:text="5" />
-        <Button android:id="@+id/key6" style="@style/DialKey" android:text="6" />
-        <!-- Row 3 -->
-        <Button android:id="@+id/key7" style="@style/DialKey" android:text="7" />
-        <Button android:id="@+id/key8" style="@style/DialKey" android:text="8" />
-        <Button android:id="@+id/key9" style="@style/DialKey" android:text="9" />
-        <!-- Row 4 -->
-        <Button android:id="@+id/keyStar" style="@style/DialKey" android:text="*" />
-        <Button android:id="@+id/key0" style="@style/DialKey" android:text="0" />
-        <Button android:id="@+id/keyHash" style="@style/DialKey" android:text="#" />
-    </GridLayout>
-
-    <!-- Action row (delete | call) → also width wrap_content + centered -->
-    <LinearLayout
-        android:id="@+id/actionRow"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:text="Enable Caller‑ID Role"
         android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/statusText"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        android:layout_marginTop="24dp" />
 
-        <ImageButton
-            android:id="@+id/deleteButton"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:background="@drawable/rounded_key"
-            android:contentDescription="Delete"
-            android:src="@android:drawable/ic_menu_delete" />
-
-        <Space android:layout_width="32dp" android:layout_height="0dp" />
-
-        <ImageButton
-            android:id="@+id/callButton"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:background="@drawable/rounded_key_green"
-            android:contentDescription="Call"
-            android:src="@android:drawable/ic_menu_call" />
-    </LinearLayout>
+    <Button
+        android:id="@+id/permissionButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Grant Contacts Permission"
+        app:layout_constraintTop_toBottomOf="@id/roleButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
